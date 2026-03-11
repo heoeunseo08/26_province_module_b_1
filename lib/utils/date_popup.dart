@@ -36,59 +36,47 @@ class _DatePopupState extends State<DatePopup> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text("생년월일 선택",
-                style: TextStyle(
-                  fontFamily: font.NotoSansKR,
-                  color: Colors.white,
-                  fontSize: 20,
-                  fontWeight: FontWeight.w500,
-                )),
+            Text(
+              "생년월일 선택",
+              style: TextStyle(
+                fontFamily: font.NotoSansKR,
+                color: Colors.white,
+                fontSize: 20,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
             Divider(color: Colors.white38),
             SizedBox(height: 8),
             SizedBox(
-              height: 44 * 5,
-              child: Stack(
+              height: 44 * 3,
+              child: Row(
                 children: [
-                  Center(
-                    child: Container(
-                      height: 44,
-                      decoration: BoxDecoration(
-                        border: Border.symmetric(
-                          horizontal: BorderSide(color: Colors.white38),
-                        ),
-                      ),
-                    ),
+                  _wheel(
+                    flex: 3,
+                    count: maxYear - minYear + 1,
+                    initial: _year - minYear,
+                    label: (i) => '${minYear + i}',
+                    onChanged: (i) => setState(() {
+                      _year = minYear + i;
+                      _day = _day.clamp(1, daysInMonth(_year, _month));
+                    }),
                   ),
-                  Row(
-                    children: [
-                      _wheel(
-                        flex: 3,
-                        count: maxYear - minYear + 1,
-                        initial: _year - minYear,
-                        label: (i) => '${minYear + i}',
-                        onChanged: (i) => setState(() {
-                          _year = minYear + i;
-                          _day = _day.clamp(1, daysInMonth(_year, _month));
-                        }),
-                      ),
-                      _wheel(
-                        flex: 2,
-                        count: 12,
-                        initial: _month - 1,
-                        label: (i) => '${i + 1}'.padLeft(2, '0'),
-                        onChanged: (i) => setState(() {
-                          _month = i + 1;
-                          _day = _day.clamp(1, daysInMonth(_year, _month));
-                        }),
-                      ),
-                      _wheel(
-                        flex: 2,
-                        count: daysInMonth(_year, _month),
-                        initial: _day - 1,
-                        label: (i) => '${i + 1}'.padLeft(2, '0'),
-                        onChanged: (i) => setState(() => _day = i + 1),
-                      ),
-                    ],
+                  _wheel(
+                    flex: 2,
+                    count: 12,
+                    initial: _month - 1,
+                    label: (i) => '${i + 1}'.padLeft(2, '0'),
+                    onChanged: (i) => setState(() {
+                      _month = i + 1;
+                      _day = _day.clamp(1, daysInMonth(_year, _month));
+                    }),
+                  ),
+                  _wheel(
+                    flex: 2,
+                    count: daysInMonth(_year, _month),
+                    initial: _day - 1,
+                    label: (i) => '${i + 1}'.padLeft(2, '0'),
+                    onChanged: (i) => setState(() => _day = i + 1),
                   ),
                 ],
               ),
@@ -100,24 +88,28 @@ class _DatePopupState extends State<DatePopup> {
               children: [
                 GestureDetector(
                   onTap: () => Navigator.of(context).pop(),
-                  child: Text("취소",
-                      style: TextStyle(
-                        fontFamily: font.NotoSansKR,
-                        color: Colors.white,
-                        fontSize: 18,
-                      )),
+                  child: Text(
+                    "취소",
+                    style: TextStyle(
+                      fontFamily: font.NotoSansKR,
+                      color: Colors.white,
+                      fontSize: 18,
+                    ),
+                  ),
                 ),
                 SizedBox(width: 20),
                 GestureDetector(
-                  onTap: () => Navigator.of(context)
-                      .pop(DateTime(_year, _month, _day)),
-                  child: Text("선택",
-                      style: TextStyle(
-                        fontFamily: font.NotoSansKR,
-                        color: Colors.white,
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      )),
+                  onTap: () =>
+                      Navigator.of(context).pop(DateTime(_year, _month, _day)),
+                  child: Text(
+                    "선택",
+                    style: TextStyle(
+                      fontFamily: font.NotoSansKR,
+                      color: Colors.white,
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -137,29 +129,45 @@ class _DatePopupState extends State<DatePopup> {
     final controller = FixedExtentScrollController(initialItem: initial);
     return Expanded(
       flex: flex,
-      child: ListWheelScrollView.useDelegate(
-        controller: controller,
-        itemExtent: 44,
-        diameterRatio: 100,
-        physics: FixedExtentScrollPhysics(),
-        onSelectedItemChanged: onChanged,
-        childDelegate: ListWheelChildBuilderDelegate(
-          childCount: count,
-          builder: (context, index) {
-            final selected = controller.selectedItem == index;
-            return Center(
-              child: Text(
-                label(index),
-                style: TextStyle(
-                  fontFamily: font.NotoSansKR,
-                  color: selected ? Colors.white : Colors.white38,
-                  fontSize: selected ? 20 : 16,
-                  fontWeight: selected ? FontWeight.bold : FontWeight.w600,
-                ),
+      child: Stack(
+        alignment:AlignmentGeometry.center,
+        children: [
+          Container(
+            alignment: Alignment.center,
+            height: 44,
+            width: 16,
+            margin: EdgeInsets.symmetric(vertical: 44),
+            decoration: BoxDecoration(
+              border: Border.symmetric(
+                horizontal: BorderSide(width: 2, color: Colors.white38),
               ),
-            );
-          },
-        ),
+            ),
+          ),
+          ListWheelScrollView.useDelegate(
+            controller: controller,
+            itemExtent: 44,
+            diameterRatio: 100,
+            physics: FixedExtentScrollPhysics(),
+            onSelectedItemChanged: onChanged,
+            childDelegate: ListWheelChildBuilderDelegate(
+              childCount: count,
+              builder: (context, index) {
+                final selected = controller.selectedItem == index;
+                return Center(
+                  child: Text(
+                    label(index),
+                    style: TextStyle(
+                      fontFamily: font.NotoSansKR,
+                      color: selected ? Colors.white : Colors.white38,
+                      fontSize: 20,
+                      fontWeight: selected ? FontWeight.bold : FontWeight.w600,
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
       ),
     );
   }

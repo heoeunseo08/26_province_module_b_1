@@ -1,3 +1,8 @@
+import 'dart:developer';
+
+import 'package:daily_tarot_module_b/controller/home_controller.dart';
+import 'package:daily_tarot_module_b/screen/my_card_screen.dart';
+import 'package:daily_tarot_module_b/screen/moon_screen.dart';
 import 'package:daily_tarot_module_b/utils/b_scaffold.dart';
 import 'package:daily_tarot_module_b/utils/date_popup.dart';
 import 'package:daily_tarot_module_b/utils/utils.dart';
@@ -12,6 +17,21 @@ class CardScreen extends StatefulWidget {
 }
 
 class _CardScreenState extends State<CardScreen> {
+  DateTime? _selectDate;
+
+  int number() {
+    int num = _selectDate!.year + _selectDate!.month + _selectDate!.day;
+
+    while (num >= 10) {
+      int temp = 0;
+      while (num > 0) {
+        temp += num % 10;
+        num ~/= 10;
+      }
+      num = temp;
+    }
+    return num;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -52,6 +72,10 @@ class _CardScreenState extends State<CardScreen> {
           builder: (context) => DatePopup(),
         );
         if (result != null) {
+          setState(() {
+            _selectDate = result;
+            log("$_selectDate");
+          });
         }
       },
       child: Container(
@@ -62,9 +86,12 @@ class _CardScreenState extends State<CardScreen> {
           borderRadius: BorderRadius.circular(99),
         ),
         child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              "생년월일을 선택해주세요",
+              _selectDate == null
+                  ? "생년월일을 선택해주세요"
+                  : "${_selectDate!.year}년 ${_selectDate!.month}월 ${_selectDate!.day}일",
               style: TextStyle(
                 fontFamily: font.NotoSansKR,
                 color: Colors.white60,
@@ -88,7 +115,33 @@ class _CardScreenState extends State<CardScreen> {
 
   Widget _findCardButton() {
     return GestureDetector(
-      onTap: () {},
+      onTap: () {
+        if (_selectDate == null) {
+          utils.showMessage(context, message: "생년월일을 먼저 선택해주세요");
+          return;
+        }
+        if (moonCount.value < 10) {
+          utils.showMessage(context, message: "보유하신 달의 개수가 부족합니다");
+          return;
+        }
+        setState(() {
+          moonCount.value -= 10;
+          homeController.setMoons();
+        });
+        int sum = number();
+        Navigator.of(
+          context,
+        ).push(
+          MaterialPageRoute(
+            builder: (context) => MyCardScreen(
+              number: sum,
+              birth: _selectDate!,
+            ),
+          ),
+        );
+
+        log("${moonCount.value}");
+      },
       child: Container(
         padding: EdgeInsets.symmetric(vertical: 10, horizontal: 30),
         decoration: BoxDecoration(

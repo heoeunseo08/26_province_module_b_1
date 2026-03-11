@@ -1,5 +1,5 @@
 import 'package:daily_tarot_module_b/controller/home_controller.dart';
-import 'package:daily_tarot_module_b/screen/card_screen.dart';
+import 'package:daily_tarot_module_b/screen/card/card_screen.dart';
 import 'package:daily_tarot_module_b/screen/moon_screen.dart';
 import 'package:daily_tarot_module_b/utils/base_scaffold.dart';
 import 'package:daily_tarot_module_b/utils/utils.dart';
